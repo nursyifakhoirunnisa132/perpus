@@ -1,5 +1,8 @@
-import { Book, Member, Loan, User, ThemeConfig } from '../types/index.ts';
+import { Book, Member, Loan, User, ThemeConfig, ThemeId } from '../types/index.ts';
 import { encryptSensitiveData } from './crypto.ts';
+
+export const INITIAL_DATA_REVISION = 'default-v1';
+export const DEFAULT_THEME_ID: ThemeId = 'modern';
 
 export const INITIAL_BOOKS: Book[] = [
   {
