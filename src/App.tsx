@@ -20,8 +20,11 @@ import {
   INITIAL_BOOK_REQUESTS,
   INITIAL_RESERVATIONS,
   INITIAL_ACTIVITY_LOGS,
-  THEMES_LIST 
+  THEMES_LIST,
+  INITIAL_DATA_REVISION,
+  DEFAULT_THEME_ID
 } from './utils/initialData.ts';
+import { PustakaBackupPayload } from './utils/exportInitialData.ts';
 import { 
   exportBooksToExcel, 
   exportLoansToExcel, 
@@ -107,8 +110,14 @@ export default function App() {
   // Navigation: Landing Page or Main App
   const [isLandingPage, setIsLandingPage] = useState<boolean>(true);
 
+  const [shouldApplyNewPublishedSeed] = useState<boolean>(() => {
+    const savedRev = localStorage.getItem('pustaka_data_revision');
+    return INITIAL_DATA_REVISION !== 'default-v1' && savedRev !== INITIAL_DATA_REVISION;
+  });
+
   // Persistence state
   const [books, setBooks] = useState<Book[]>(() => {
+    if (shouldApplyNewPublishedSeed) return INITIAL_BOOKS;
     const saved = localStorage.getItem('pustaka_books');
     if (saved) {
       try {
@@ -135,33 +144,39 @@ export default function App() {
   });
 
   const [members, setMembers] = useState<Member[]>(() => {
+    if (shouldApplyNewPublishedSeed) return INITIAL_MEMBERS;
     const saved = localStorage.getItem('pustaka_members');
     return saved ? JSON.parse(saved) : INITIAL_MEMBERS;
   });
 
   const [loans, setLoans] = useState<Loan[]>(() => {
+    if (shouldApplyNewPublishedSeed) return INITIAL_LOANS;
     const saved = localStorage.getItem('pustaka_loans');
     return saved ? JSON.parse(saved) : INITIAL_LOANS;
   });
 
   const [bookRequests, setBookRequests] = useState<BookRequest[]>(() => {
+    if (shouldApplyNewPublishedSeed) return INITIAL_BOOK_REQUESTS;
     const saved = localStorage.getItem('pustaka_book_requests');
     return saved ? JSON.parse(saved) : INITIAL_BOOK_REQUESTS;
   });
 
   const [reservations, setReservations] = useState<BookReservation[]>(() => {
+    if (shouldApplyNewPublishedSeed) return INITIAL_RESERVATIONS;
     const saved = localStorage.getItem('pustaka_reservations');
     return saved ? JSON.parse(saved) : INITIAL_RESERVATIONS;
   });
 
   const [activityLogs, setActivityLogs] = useState<ActivityLog[]>(() => {
+    if (shouldApplyNewPublishedSeed) return INITIAL_ACTIVITY_LOGS;
     const saved = localStorage.getItem('pustaka_activity_logs');
     return saved ? JSON.parse(saved) : INITIAL_ACTIVITY_LOGS;
   });
 
   const [currentThemeId, setCurrentThemeId] = useState<ThemeId>(() => {
+    if (shouldApplyNewPublishedSeed) return DEFAULT_THEME_ID;
     const saved = localStorage.getItem('pustaka_theme') as ThemeId;
-    return saved || 'modern';
+    return saved || DEFAULT_THEME_ID;
   });
 
   // Current User with Role
@@ -281,6 +296,12 @@ export default function App() {
   };
 
   // Save changes to localStorage
+  useEffect(() => {
+    if (INITIAL_DATA_REVISION !== 'default-v1') {
+      localStorage.setItem('pustaka_data_revision', INITIAL_DATA_REVISION);
+    }
+  }, []);
+
   useEffect(() => {
     localStorage.setItem('pustaka_books', JSON.stringify(books));
   }, [books]);
@@ -4067,6 +4088,20 @@ export default function App() {
         books={books}
         loans={loans}
         members={members}
+        bookRequests={bookRequests}
+        reservations={reservations}
+        activityLogs={activityLogs}
+        currentThemeId={currentThemeId}
+        onImportBackup={(payload: PustakaBackupPayload) => {
+          if (Array.isArray(payload.books)) setBooks(payload.books);
+          if (Array.isArray(payload.members)) setMembers(payload.members);
+          if (Array.isArray(payload.loans)) setLoans(payload.loans);
+          if (Array.isArray(payload.bookRequests)) setBookRequests(payload.bookRequests);
+          if (Array.isArray(payload.reservations)) setReservations(payload.reservations);
+          if (Array.isArray(payload.activityLogs)) setActivityLogs(payload.activityLogs);
+          if (payload.themeId) setCurrentThemeId(payload.themeId);
+          showAlert('Seluruh data dari backup berhasil diterapkan!');
+        }}
       />
 
       {/* 8. Theme Selector Modal */}
