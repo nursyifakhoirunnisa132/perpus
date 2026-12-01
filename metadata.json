@@ -1,0 +1,6 @@
+{
+  "name": "PustakaDigital - Sistem Perpustakaan Sekolah Modern",
+  "description": "Sistem Informasi Perpustakaan Sekolah Terpadu dengan Landing Page, multi-role (Admin, Murid, Kepala Sekolah), sirkulasi peminjaman, multi-delete, dan pagination.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
