@@ -4196,6 +4196,32 @@ export default function App() {
         }
       />
 
+      {/* 16. Student Borrow Confirm Modal */}
+      <StudentBorrowConfirmModal
+        isOpen={isStudentBorrowModalOpen}
+        onClose={() => {
+          setIsStudentBorrowModalOpen(false);
+          setStudentBorrowingBook(null);
+        }}
+        book={studentBorrowingBook}
+        studentName={currentUser.fullName}
+        studentCode={currentUser.nis || 'NIS-20241088'}
+        studentClass={currentUser.studentClass}
+        onConfirmBorrow={handleConfirmStudentBorrow}
+      />
+
+      {/* 17. Change Loan Book Modal */}
+      <ChangeLoanBookModal
+        isOpen={isChangeLoanBookModalOpen}
+        onClose={() => {
+          setIsChangeLoanBookModalOpen(false);
+          setSelectedLoanForBookChange(null);
+        }}
+        loan={selectedLoanForBookChange}
+        books={books}
+        onSave={handleChangeLoanBook}
+      />
+
     </div>
   );
 }
